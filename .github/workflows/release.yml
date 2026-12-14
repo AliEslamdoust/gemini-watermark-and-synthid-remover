@@ -163,15 +163,19 @@ jobs:
           for /f "usebackq tokens=*" %%i in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
           call "%VSINSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64
           cd /d "${{ github.workspace }}"
+
           cmake -B build -S . -GNinja ^
             -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} ^
             -DWMR_BUILD_TESTS=OFF ^
             -DWMR_BUILD_AI_DENOISE=ON ^
             -DWMR_BUILD_AI_MIGAN=ON ^
             -DWMR_BUILD_REGEN=ON -DWMR_REGEN_CPU_ONLY=ON ^
+            -DGGML_AVX512=OFF ^
+            -DGGML_NATIVE=ON ^
             -DVCPKG_MANIFEST_FEATURES="ai-denoise;regen" ^
             -DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }} ^
             -DCMAKE_TOOLCHAIN_FILE="${{ github.workspace }}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+
           cmake --build build --config ${{ env.BUILD_TYPE }}
 
       - name: Build
